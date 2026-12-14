@@ -1,0 +1,16 @@
+Is folder mein product photos is naam se rakhein (jpg). Jab tak image na ho, website par pink placeholder dikhega.
+
+Home / Login:
+  hero.jpg  login.jpg  cat-cleanser.jpg  cat-serums.jpg  cat-moisturizer.jpg
+
+Category banners:
+  banner-cleanser.jpg  banner-serums.jpg  banner-moisturizer.jpg
+
+Cleanser:
+  dust-free-cleanser.jpg  rose-gel-cleanser.jpg  foaming-cleanser.jpg  vitamin-c-facewash.jpg  cream-cleanser.jpg
+
+Serums:
+  vitamin-c-serum.jpg  niacinamide-serum.jpg  hyaluronic-serum.jpg  retinol-serum.jpg  rose-glow-serum.jpg
+
+Moisturizer:
+  rose-moisturizer.jpg  gel-moisturizer.jpg  ceramide-cream.jpg  spf-moisturizer.jpg  night-cream.jpg
