@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { openDb } from '../src/db.js'
+import { initSchema, openDb } from '../src/db.js'
 import { seed } from '../src/seed.js'
 import { createApp } from '../src/app.js'
 
@@ -18,7 +18,8 @@ const customer = { fullName: 'Ayesha Khan', email: 'ayesha@example.com', mobile:
 
 before(async () => {
   const db = openDb(':memory:')
-  seed(db)
+  await initSchema(db)
+  await seed(db)
   server = createApp(db).listen(0)
   base = `http://localhost:${server.address().port}`
 })
