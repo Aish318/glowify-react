@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { products } from '../data/products'
+import { useCatalog } from './CatalogContext'
 
 const CartContext = createContext(null)
 const STORAGE_KEY = 'glowify-cart'
@@ -14,9 +14,12 @@ function loadCart() {
 }
 
 export function CartProvider({ children }) {
+  const { products } = useCatalog()
   // items: [{ id, qty }]
   const [items, setItems] = useState(loadCart)
   const [lastOrder, setLastOrder] = useState(null)
+  // Promo: { code, discount } — discount backend se verify hota hai
+  const [promo, setPromo] = useState(null)
 
   useEffect(() => {
     try {
@@ -40,7 +43,7 @@ export function CartProvider({ children }) {
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, qty: Math.max(1, i.qty - 1) } : i)))
 
   const removeItem = (id) => setItems((prev) => prev.filter((i) => i.id !== id))
-  const clearCart = () => setItems([])
+  const clearCart = () => { setItems([]); setPromo(null) }
 
   const value = useMemo(() => {
     const detailed = items
@@ -52,12 +55,17 @@ export function CartProvider({ children }) {
     const count = detailed.reduce((s, i) => s + i.qty, 0)
     const subtotal = detailed.reduce((s, i) => s + i.lineTotal, 0)
     const shipping = subtotal === 0 || subtotal >= 3000 ? 0 : 250
+    // Cart badal jaye to purana discount ghalat ho sakta hai, isliye promo dubara apply karwate hain
+    const discount = promo && promo.forSubtotal === subtotal ? promo.discount : 0
     return {
       items: detailed,
       count,
       subtotal,
       shipping,
-      total: subtotal + shipping,
+      discount,
+      promoCode: discount ? promo.code : null,
+      setPromo,
+      total: subtotal - discount + shipping,
       addToCart,
       increase,
       decrease,
@@ -66,7 +74,7 @@ export function CartProvider({ children }) {
       lastOrder,
       setLastOrder,
     }
-  }, [items, lastOrder])
+  }, [items, lastOrder, promo, products])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

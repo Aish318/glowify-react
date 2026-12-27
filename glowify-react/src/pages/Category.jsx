@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import ProductImage from '../components/ProductImage'
-import { categories, products } from '../data/products'
+import { useCatalog } from '../context/CatalogContext'
 import NotFound from './NotFound'
 
 const sorters = {
@@ -14,12 +14,13 @@ const sorters = {
 
 export default function Category() {
   const { slug } = useParams()
+  const { categories, products } = useCatalog()
   const [sort, setSort] = useState('popular')
   const category = categories.find((c) => c.slug === slug)
 
   const list = useMemo(
     () => products.filter((p) => p.category === slug).sort(sorters[sort]),
-    [slug, sort]
+    [slug, sort, products]
   )
 
   if (!category) return <NotFound />

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import { useAuth } from '../context/AuthContext'
 import { CartIcon, HeartIcon, MenuIcon, SearchIcon, UserIcon } from './Icons'
 
 const links = [
@@ -12,6 +13,7 @@ const links = [
 
 export default function Header() {
   const { count } = useCart()
+  const { user } = useAuth()
   const [open, setOpen] = useState(false)
 
   return (
@@ -29,7 +31,7 @@ export default function Header() {
         </label>
 
         <div className="header-icons">
-          <Link to="/login" className="icon-btn" aria-label="Account"><UserIcon /></Link>
+          <Link to={user ? '/orders' : '/login'} className="icon-btn" aria-label={user ? `Account of ${user.name}` : 'Sign in'} title={user ? user.name : 'Sign in'}><UserIcon /></Link>
           <button className="icon-btn" aria-label="Wishlist"><HeartIcon /></button>
           <Link to="/cart" className="icon-btn cart-btn" aria-label={`Cart, ${count} items`}>
             <CartIcon size={24} />

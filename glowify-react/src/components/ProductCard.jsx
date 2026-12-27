@@ -1,11 +1,13 @@
 import { useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
-import { categoryLabel, formatPrice } from '../data/products'
+import { formatPrice } from '../data/products'
+import { useCatalog } from '../context/CatalogContext'
 import ProductImage from './ProductImage'
 import { CartIcon, StarIcon } from './Icons'
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart()
+  const { categoryLabel } = useCatalog()
   const navigate = useNavigate()
 
   // Dono buttons product cart mein daal kar Cart page khol dete hain

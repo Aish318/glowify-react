@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import ProductImage from '../components/ProductImage'
 import { ArrowIcon } from '../components/Icons'
-import { bestSellerIds, categories, products } from '../data/products'
+import { useCatalog } from '../context/CatalogContext'
 
 const categoryImages = {
   cleanser: '/images/cat-cleanser.jpg',
@@ -11,7 +11,7 @@ const categoryImages = {
 }
 
 export default function Home() {
-  const bestSellers = bestSellerIds.map((id) => products.find((p) => p.id === id))
+  const { categories, bestSellers } = useCatalog()
 
   return (
     <>

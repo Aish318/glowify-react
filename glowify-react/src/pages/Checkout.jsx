@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext'
 import { formatPrice } from '../data/products'
 import ProductImage from '../components/ProductImage'
 import Steps from '../components/Steps'
+import { api } from '../api'
 import { BackIcon, CardIcon, CashIcon, LockIcon } from '../components/Icons'
 
 const empty = {
@@ -29,6 +30,11 @@ function validate(f, payment) {
   return e
 }
 
+// backend ke 'customer.email' jaise keys ko form ke 'email' mein badalta hai
+function flatten(fields) {
+  return Object.fromEntries(Object.entries(fields).map(([k, v]) => [k.replace(/^customer\./, ''), v]))
+}
+
 function Field({ label, name, value, onChange, error, placeholder, type = 'text', ...rest }) {
   return (
     <label className={`field ${error ? 'has-error' : ''}`}>
@@ -40,11 +46,13 @@ function Field({ label, name, value, onChange, error, placeholder, type = 'text'
 }
 
 export default function Checkout() {
-  const { items, subtotal, shipping, total, clearCart, setLastOrder } = useCart()
+  const { items, subtotal, shipping, discount, promoCode, total, clearCart, setLastOrder } = useCart()
   const navigate = useNavigate()
   const [form, setForm] = useState(empty)
   const [payment, setPayment] = useState('card')
   const [errors, setErrors] = useState({})
+  const [submitting, setSubmitting] = useState(false)
+  const [serverError, setServerError] = useState('')
 
   if (items.length === 0) return <Navigate to="/cart" replace />
 
@@ -55,7 +63,7 @@ export default function Checkout() {
     setForm((f) => ({ ...f, [name]: value }))
   }
 
-  const confirm = (e) => {
+  const confirm = async (e) => {
     e.preventDefault()
     const errs = validate(form, payment)
     setErrors(errs)
@@ -63,15 +71,28 @@ export default function Checkout() {
       document.querySelector('.has-error input')?.focus()
       return
     }
-    // TODO: yahan order apne backend par bhejein
-    setLastOrder({
-      number: 'GLW-' + Math.floor(10000 + Math.random() * 90000),
-      name: form.fullName,
-      payment: payment === 'card' ? 'Credit / Debit Card' : 'Cash on Delivery',
-      total,
-    })
-    clearCart()
-    navigate('/order-confirmed')
+    setServerError('')
+    setSubmitting(true)
+    try {
+      // Card details backend ko nahi bheje jate; sirf payment method.
+      const order = await api.placeOrder({
+        items: items.map((i) => ({ id: i.id, qty: i.qty })),
+        customer: {
+          fullName: form.fullName, email: form.email, mobile: form.mobile,
+          address: form.address, city: form.city, province: form.province, postal: form.postal,
+        },
+        paymentMethod: payment,
+        promoCode: promoCode || undefined,
+      })
+      setLastOrder(order)
+      clearCart()
+      navigate('/order-confirmed')
+    } catch (err) {
+      setServerError(err.message)
+      if (err.fields) setErrors((prev) => ({ ...prev, ...flatten(err.fields) }))
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const f = (name) => ({ name, value: form[name], onChange, error: errors[name] })
@@ -149,10 +170,14 @@ export default function Checkout() {
           ))}
           <hr />
           <div className="line"><span>Subtotal</span><span>{formatPrice(subtotal)}</span></div>
+          {discount > 0 && <div className="line"><span>Discount ({promoCode})</span><span className="free">- {formatPrice(discount)}</span></div>}
           <div className="line"><span>Shipping</span><span className={shipping ? '' : 'free'}>{shipping ? formatPrice(shipping) : 'FREE'}</span></div>
           <hr />
           <div className="line total"><span>Total</span><strong>{formatPrice(total)}</strong></div>
-          <button type="submit" className="btn btn-primary btn-lg"><LockIcon /> Confirm Order</button>
+          {serverError && <p className="form-error">{serverError}</p>}
+          <button type="submit" className="btn btn-primary btn-lg" disabled={submitting}>
+            <LockIcon /> {submitting ? 'Placing order…' : 'Confirm Order'}
+          </button>
           <p className="muted small center">By placing your order you agree to GlowiFy’s Terms and Conditions and Privacy Policy.</p>
         </aside>
       </form>
