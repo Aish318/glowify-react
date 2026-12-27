@@ -52,6 +52,4 @@ Jab tak image na ho, us jagah pink placeholder dikhega.
 
 ## Backend jorna (agla qadam)
 
-Abhi login aur order sirf frontend par hain. Code mein `TODO` comments wahan lage hain jahan apni API call lagani hai:
-- `src/pages/Login.jsx` (sign in)
-- `src/pages/Checkout.jsx` (order bhejna)
+Backend `../backend` folder mein hai; poori guide root `README.md` mein.
