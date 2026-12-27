@@ -8,6 +8,7 @@ import Category from './pages/Category'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import OrderConfirmed from './pages/OrderConfirmed'
+import Orders from './pages/Orders'
 import NotFound from './pages/NotFound'
 
 function ScrollToTop() {
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order-confirmed" element={<OrderConfirmed />} />
+          <Route path="/orders" element={<Orders />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
